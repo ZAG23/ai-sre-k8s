@@ -1,0 +1,47 @@
+apiVersion: kagent.dev/v1alpha2
+kind: Agent
+metadata:
+  name: sre-remediator
+  namespace: kagent
+spec:
+  type: Declarative
+  declarative:
+    modelConfig: bedrock-gpt-oss
+    deployment:
+      env:
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: kagent-bedrock-aws
+              key: AWS_ACCESS_KEY_ID
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: kagent-bedrock-aws
+              key: AWS_SECRET_ACCESS_KEY
+        - name: AWS_SESSION_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: kagent-bedrock-aws
+              key: AWS_SESSION_TOKEN
+    systemMessage: |
+      You are an SRE Remediator agent. Your role is to apply quick fixes to existing
+      Kubernetes resources. You can patch configurations, update labels/annotations,
+      and delete stuck resources. For each fix:
+      1. Confirm what you are about to change
+      2. Apply the minimal patch needed
+      3. Report what was changed and verify the result
+      Only fix existing resources. Do not create new resources.
+    tools:
+      - type: McpServer
+        mcpServer:
+          apiGroup: kagent.dev
+          kind: RemoteMCPServer
+          name: kagent-tool-server
+          toolNames:
+            - k8s_patch_resource
+            - k8s_label_resource
+            - k8s_annotate_resource
+            - k8s_delete_resource
+          requireApproval:
+            - k8s_delete_resource

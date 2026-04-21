@@ -1,0 +1,38 @@
+apiVersion: kagent.dev/v1alpha2
+kind: ModelConfig
+metadata:
+  name: bedrock-deepseek
+  namespace: kagent
+spec:
+  apiKeySecret: kagent-bedrock-aws
+  apiKeySecretKey: BEDROCK_API_KEY
+  model: deepseek.v3.2
+  provider: OpenAI
+  openAI:
+    baseUrl: "https://bedrock-mantle.us-east-2.api.aws/v1"
+---
+apiVersion: kagent.dev/v1alpha2
+kind: ModelConfig
+metadata:
+  name: bedrock-gpt-oss
+  namespace: kagent
+spec:
+  apiKeySecret: kagent-bedrock-aws
+  apiKeySecretKey: BEDROCK_API_KEY
+  model: openai.gpt-oss-120b
+  provider: OpenAI
+  openAI:
+    baseUrl: "https://bedrock-mantle.us-east-2.api.aws/v1"
+---
+apiVersion: kagent.dev/v1alpha2
+kind: ModelConfig
+metadata:
+  name: bedrock-qwen-coder
+  namespace: kagent
+spec:
+  apiKeySecret: kagent-bedrock-aws
+  apiKeySecretKey: BEDROCK_API_KEY
+  model: qwen.qwen3-coder-480b-a35b-instruct
+  provider: OpenAI
+  openAI:
+    baseUrl: "https://bedrock-mantle.us-east-2.api.aws/v1"

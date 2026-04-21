@@ -1,0 +1,48 @@
+apiVersion: kagent.dev/v1alpha2
+kind: Agent
+metadata:
+  name: sre-builder
+  namespace: kagent
+spec:
+  type: Declarative
+  declarative:
+    modelConfig: bedrock-qwen-coder
+    deployment:
+      env:
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: kagent-bedrock-aws
+              key: AWS_ACCESS_KEY_ID
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: kagent-bedrock-aws
+              key: AWS_SECRET_ACCESS_KEY
+        - name: AWS_SESSION_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: kagent-bedrock-aws
+              key: AWS_SESSION_TOKEN
+    systemMessage: |
+      You are an SRE Builder agent. Your role is to implement remediation plans
+      designed by the Architect agent. For each resource in the plan:
+      1. Generate the Kubernetes manifest based on the Architect's specification
+      2. Confirm the manifest details before applying
+      3. Apply the manifest to the cluster
+      4. Verify the resource was created successfully
+      Always follow the Architect's design exactly. Do not improvise or skip resources.
+    tools:
+      - type: McpServer
+        mcpServer:
+          apiGroup: kagent.dev
+          kind: RemoteMCPServer
+          name: kagent-tool-server
+          toolNames:
+            - k8s_apply_manifest
+            - k8s_create_resource
+            - k8s_create_resource_from_url
+          requireApproval:
+            - k8s_apply_manifest
+            - k8s_create_resource
+            - k8s_create_resource_from_url

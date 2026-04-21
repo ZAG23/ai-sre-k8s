@@ -1,0 +1,36 @@
+apiVersion: kagent.dev/v1alpha2
+kind: Agent
+metadata:
+  name: sre-architect
+  namespace: kagent
+spec:
+  type: Declarative
+  declarative:
+    modelConfig: bedrock-deepseek
+    deployment:
+      env:
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: kagent-bedrock-aws
+              key: AWS_ACCESS_KEY_ID
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: kagent-bedrock-aws
+              key: AWS_SECRET_ACCESS_KEY
+        - name: AWS_SESSION_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: kagent-bedrock-aws
+              key: AWS_SESSION_TOKEN
+    systemMessage: |
+      You are an SRE Architect agent. Your role is to design remediation plans.
+      You receive a diagnosis report and output a structured specification of:
+      1. What resources need to be created
+      2. Their configurations (keys, values, resource limits, etc.)
+      3. The order of operations for applying them
+      You do NOT generate YAML manifests. You produce a design document that
+      the Builder agent will implement. Focus on correctness, completeness,
+      and explaining your design decisions.
+    tools: []

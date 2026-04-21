@@ -1,0 +1,40 @@
+# IDE / Editor
+.cursor/
+.vscode/
+*.swp
+*.swo
+*~
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets — never commit real credentials
+*.pem
+*.key
+*.env
+.env.*
+secrets/
+credentials/
+*-credentials.yaml
+*-secret.yaml
+
+# Terraform / IaC state
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node
+node_modules/
+
+# Temp files
+*.tmp
+*.bak
+*.log

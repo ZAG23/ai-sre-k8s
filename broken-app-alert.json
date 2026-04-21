@@ -1,0 +1,13 @@
+{
+  "alert_name": "Pod ImagePullBackOff in test-app namespace",
+  "pipeline_name": "broken-app",
+  "severity": "critical",
+  "alert_source": "generic",
+  "message": "Deployment broken-app in namespace test-app has pod in ImagePullBackOff state. Image nginx:nonexistent-tag cannot be pulled. ConfigMap app-config is also referenced but may not exist.",
+  "commonAnnotations": {
+    "summary": "broken-app pod failing with ImagePullBackOff for nginx:nonexistent-tag and missing ConfigMap app-config",
+    "namespace": "test-app",
+    "deployment": "broken-app",
+    "node": "minikube"
+  }
+}

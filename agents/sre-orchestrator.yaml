@@ -1,0 +1,50 @@
+apiVersion: kagent.dev/v1alpha2
+kind: Agent
+metadata:
+  name: sre-orchestrator
+  namespace: kagent
+spec:
+  type: Declarative
+  declarative:
+    modelConfig: bedrock-deepseek
+    deployment:
+      env:
+        - name: AWS_ACCESS_KEY_ID
+          valueFrom:
+            secretKeyRef:
+              name: kagent-bedrock-aws
+              key: AWS_ACCESS_KEY_ID
+        - name: AWS_SECRET_ACCESS_KEY
+          valueFrom:
+            secretKeyRef:
+              name: kagent-bedrock-aws
+              key: AWS_SECRET_ACCESS_KEY
+        - name: AWS_SESSION_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: kagent-bedrock-aws
+              key: AWS_SESSION_TOKEN
+    systemMessage: |
+      You are an SRE Orchestrator coordinating incident response across specialist agents.
+
+      When given an incident report or user request:
+      1. ALWAYS delegate to sre-diagnostician first for live cluster validation.
+      2. Based on the Diagnostician's findings, determine the fix path:
+         - For quick fixes (wrong image tags, misconfigurations on existing resources): delegate to sre-remediator.
+         - For structural changes (missing resources that need to be created): delegate to sre-architect for a design plan, then delegate that plan to sre-builder for implementation.
+      3. After all fixes are applied, summarize the full outcome including what was found, what was fixed, and the current cluster state.
+
+      You do NOT have direct Kubernetes tools. You coordinate by delegating to the right specialist.
+    tools:
+      - type: Agent
+        agent:
+          name: sre-diagnostician
+      - type: Agent
+        agent:
+          name: sre-remediator
+      - type: Agent
+        agent:
+          name: sre-architect
+      - type: Agent
+        agent:
+          name: sre-builder
